@@ -1,0 +1,29 @@
+# Rectified front stereo camera intrinsics and extrinsics in base_link frame.
+# Optical frame convention: +x right, +y down, +z forward.
+# base_link frame convention: +x forward, +y left, +z up.
+
+depth_image:
+  width: 320
+  height: 256
+  fx: 132.484865
+  fy: 140.547719
+  cx: 158.322544
+  cy: 128.046783
+
+stereo_rectified:
+  width: 640
+  height: 512
+  fx: 264.969730
+  fy: 281.095437
+  cx: 317.645089
+  cy: 257.093566
+
+baseline_m: 0.099897
+imu_cam_time_offset_ms: 7.495
+
+# 4x4 homogeneous transform: P_base = T_base_cam_rect @ P_cam_rect
+T_base_cam_rect:
+  - [ 0.018625,  0.002273,  0.999824,  0.302087]
+  - [-0.999785, -0.009060,  0.018645,  0.046236]
+  - [ 0.009101, -0.999956,  0.002103,  0.027651]
+  - [ 0.000000,  0.000000,  0.000000,  1.000000]
