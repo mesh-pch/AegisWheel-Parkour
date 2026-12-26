@@ -57,7 +57,7 @@
 \begin{aligned}
 \mathbf{q}_{\mathrm{des}} &= \mathrm{clip}\left(\mathbf{q}_{\mathrm{nom}} + 0.25\,\mathbf{a}_{\mathrm{leg}},\; \mathbf{q}_{\mathrm{lo}},\; \mathbf{q}_{\mathrm{hi}}\right), \\
 \boldsymbol{\tau}_{\mathrm{leg}} &= \mathrm{clip}\left(K_p(\mathbf{q}_{\mathrm{des}} - \mathbf{q}_{\mathrm{leg}}) - K_d \dot{\mathbf{q}}_{\mathrm{leg}},\; -75,\; 75\right)\;\mathrm{N\cdot m}.
-\end{aligned} \tag{1}
+\end{aligned} \qquad (1)
 ```
 
 4 个轮部速度控关节以 $`K_{d,w} = 0.5`$ N·m·s/rad 执行速度 PD 控制：
@@ -66,7 +66,7 @@
 \begin{aligned}
 \dot{\mathbf{q}}_{\mathrm{des}} &= 10.0\,\mathbf{a}_{\mathrm{wheel}}, \\
 \boldsymbol{\tau}_{\mathrm{wheel}} &= \mathrm{clip}\left(K_{d,w}(\dot{\mathbf{q}}_{\mathrm{des}} - \dot{\mathbf{q}}_{\mathrm{wheel}}),\; -11,\; 11\right)\;\mathrm{N\cdot m}.
-\end{aligned} \tag{2}
+\end{aligned} \qquad (2)
 ```
 
 训练物理内环为 200 Hz（4 substeps），独立 MuJoCo Sim2Sim 验证采用 500 Hz（10 substeps）。
@@ -105,7 +105,7 @@
 \begin{aligned}
 p_g &= (\pi_g - \delta_g) + \left(\sum_{j=1}^{16} \delta_j\right) \frac{I_g \max(1 - \bar{s}_g,\; 0.05)}{\sum_{j=1}^{16} I_j \max(1 - \bar{s}_j,\; 0.05)}, \\
 \delta_g &= 0.45\,\pi_g \mathrm{clip}\left(\frac{\bar{s}_g}{s^*},\; 0,\; 1\right).
-\end{aligned} \tag{3}
+\end{aligned} \qquad (3)
 ```
 
 Stage 1 令两类护盾地形 $`\pi_g = 0`$ （采样概率严格为 0.0），专注精通 14 类跑酷地形；Stage 2 全量开启 16 类地形（护盾地形占比约 20.2%）。
@@ -117,13 +117,13 @@ Stage 1 令两类护盾地形 $`\pi_g = 0`$ （采样概率严格为 0.0），�
 **1）真实水平踢梯力惩罚（feet_stumble）**。将 4 轮世界接触力旋转至航向系得到反向水平撞击力 $`f_i^{\mathrm{opp}} = \max(0, -s_{\mathrm{dir}} F_{i,x}^h)`$ ，仅在超过 24 N 且水平/垂向力比超过阈值时施加惩罚：
 
 ```math
-r_{\mathrm{kick}} = \mathbb{I}_{\mathrm{move}} \sum_{i=1}^{4} \min\left(\frac{\max(0,\; f_i^{\mathrm{opp}} - 24)}{70},\; 1.5\right) \sigma\left(\frac{f_i^{\mathrm{opp}} - 0.95\max(0,\; F_{i,z}^h) - 10}{6}\right). \tag{4}
+r_{\mathrm{kick}} = \mathbb{I}_{\mathrm{move}} \sum_{i=1}^{4} \min\left(\frac{\max(0,\; f_i^{\mathrm{opp}} - 24)}{70},\; 1.5\right) \sigma\left(\frac{f_i^{\mathrm{opp}} - 0.95\max(0,\; F_{i,z}^h) - 10}{6}\right). \qquad (4)
 ```
 
 **2）速度无关触边前净空不足惩罚**。在每轮前方 +3–18 cm 检测陡峭垂向跳变 $`J_i^{\mathrm{cls}} > 0.048`$ m，定义高度欠缺 $`d_i = \max(0, h_i^{\mathrm{cls}} + 0.040 - z_i^{\mathrm{foot}}) \cdot \sigma((J_i^{\mathrm{cls}} - 0.048)/0.010)`$ ，对前后对车轮分别取光滑最小值 $`\mathrm{smin}(a,b) = \frac{1}{2}(a+b) - \frac{1}{2}\sqrt{(a-b)^2 + 4\times 10^{-4}}`$ ：
 
 ```math
-r_{\mathrm{riser}} = \mathbb{I}_{\mathrm{move}} \left[ \sum_{i=1}^{4} (1 - c_i)\, d_i \max(0,\; s_{\mathrm{dir}} v_{i,x}^h) + 0.85 \left(\mathrm{smin}(d_{\mathrm{FR}}, d_{\mathrm{FL}}) + 0.7 \mathrm{smin}(d_{\mathrm{RR}}, d_{\mathrm{RL}})\right) \right]. \tag{5}
+r_{\mathrm{riser}} = \mathbb{I}_{\mathrm{move}} \left[ \sum_{i=1}^{4} (1 - c_i)\, d_i \max(0,\; s_{\mathrm{dir}} v_{i,x}^h) + 0.85 \left(\mathrm{smin}(d_{\mathrm{FR}}, d_{\mathrm{FL}}) + 0.7 \mathrm{smin}(d_{\mathrm{RR}}, d_{\mathrm{RL}})\right) \right]. \qquad (5)
 ```
 
 由于 $`\mathrm{smin}`$ 项完全与速度无关，策略无法通过降速逃避惩罚，必须在触碰立面前率先抬升至少一只车轮。
@@ -131,7 +131,7 @@ r_{\mathrm{riser}} = \mathbb{I}_{\mathrm{move}} \left[ \sum_{i=1}^{4} (1 - c_i)\
 **3）前伸门控交替提前抬腿**。前方 +3–40 cm 存在台阶跳变时，在前轮保持前伸位姿（ $`x_{b,\mathrm{front}} \ge 0.19`$ m）的前提下激励单腿交替抬升，并对后腿赋予 1.35× 权重以防止镂空梯后腿挂梯：
 
 ```math
-r_{\mathrm{prelift}} = \mathbb{I}_{\mathrm{move}} (1 - \mathbb{I}_{\mathrm{imp}}) g_{\mathrm{fwd}} (1 + 0.4\,\mathbb{I}_{\mathrm{bar}}) \cdot 0.85 \left(\mathrm{smax}(p_{\mathrm{FR}}, p_{\mathrm{FL}}) + 1.35 \mathrm{smax}(p_{\mathrm{RR}}, p_{\mathrm{RL}})\right). \tag{6}
+r_{\mathrm{prelift}} = \mathbb{I}_{\mathrm{move}} (1 - \mathbb{I}_{\mathrm{imp}}) g_{\mathrm{fwd}} (1 + 0.4\,\mathbb{I}_{\mathrm{bar}}) \cdot 0.85 \left(\mathrm{smax}(p_{\mathrm{FR}}, p_{\mathrm{FL}}) + 1.35 \mathrm{smax}(p_{\mathrm{RR}}, p_{\mathrm{RL}})\right). \qquad (6)
 ```
 
 同时引入双轮同抬惩罚 $`r_{\mathrm{double}} = (a_{\mathrm{FR}} a_{\mathrm{FL}} + a_{\mathrm{RR}} a_{\mathrm{RL}})(1 - \mathbb{I}_{\mathrm{ov}})(1 - 0.55\,\mathbb{I}_{\mathrm{wall}})`$ 禁止楼梯上双前或双后轮同时跃起。
@@ -142,13 +142,13 @@ r_{\mathrm{prelift}} = \mathbb{I}_{\mathrm{move}} (1 - \mathbb{I}_{\mathrm{imp}}
 \begin{aligned}
 r_{\mathrm{nf,clr}} &= \sum_{j=1}^{26} w_j \mathrm{clip}\left(\frac{m_j - \mathrm{clr}_j}{m_j},\; 0,\; 1.5\right), \\
 r_{\mathrm{nf,f}} &= \sum_{b \in \mathcal{B}_{\mathrm{nf}}} \min\left(\frac{\max(0,\; \lVert \mathbf{F}_b^w \rVert_2 - 15)}{80},\; 2.0\right).
-\end{aligned} \tag{7}
+\end{aligned} \qquad (7)
 ```
 
 **5）抗踏空保护与镜像等变**。当轮子位于深沟上方（ $`h_i^{\mathrm{fc}} < -0.20`$ m）时施加 $`-120\max(0, 0.04 - z_i^{\mathrm{foot}})^2 - 12\max(0, 0.02 - z_i^{\mathrm{foot}})`$ 防止轮子下垂挂坑；纯下楼控速仅在前方下降超 8 cm、无上行跳变、非挡板且非深沟的纯下行台阶生效：
 
 ```math
-r_{\mathrm{desc}} = \mathbb{I}_{\mathrm{desc}} \mathbb{I}_{\mathrm{fwd}} \left(-5\max(0,\; v_{b,x} - 0.68)^2 - 10\max(0,\; -0.55 - v_z)^2\right). \tag{8}
+r_{\mathrm{desc}} = \mathbb{I}_{\mathrm{desc}} \mathbb{I}_{\mathrm{fwd}} \left(-5\max(0,\; v_{b,x} - 0.68)^2 - 10\max(0,\; -0.55 - v_z)^2\right). \qquad (8)
 ```
 
 PPO 更新与输入归一化同步注入左右镜像样本并施加等变正则（ $`\lambda_{\mathrm{sym}} = 0.60`$ ）。
@@ -189,7 +189,7 @@ PPO 更新与输入归一化同步注入左右镜像样本并施加等变正则�
 \begin{aligned}
 \tilde{\mathbf{F}} &= (1 + \boldsymbol{\gamma}) \odot \mathbf{F} + \boldsymbol{\beta}, \\
 \mathbf{z}_{\mathrm{vis}} &= \mathrm{ELU}(\mathbf{W}_o \mathrm{vec}(\tilde{\mathbf{F}}) + \mathbf{b}_o) \in \mathbb{R}^{128}.
-\end{aligned} \tag{9}
+\end{aligned} \qquad (9)
 ```
 
 **本体运动门控 Pure-GRU（静止比特级冻结）**。融合 $`[\mathbf{z}_{\mathrm{vis}}, \hat{\mathbf{o}}_{\mathrm{prop}}, \Delta \mathbf{o}_t]`$ 经 256 维单层 GRU 得到候选隐状态 $`\tilde{\mathbf{h}}_{t+1}`$ ，再由仅依赖本体与指令的门控标量 $`g_t \in [0, 1]`$ 更新：
@@ -201,7 +201,7 @@ g_t &= \begin{cases}
 1, & \lVert \mathbf{c}_{\mathrm{eff}} \rVert_w \ge 0.04 \;\text{or}\; t < 5, \\
 \mathrm{clip}\left(\dfrac{m_t - 0.055}{0.095},\; 0,\; 1\right), & \text{otherwise},
 \end{cases}
-\end{aligned} \tag{10}
+\end{aligned} \qquad (10)
 ```
 
 其中本体运动幅值 $`m_t = \sqrt{v_w^2 + (0.30 \lVert \boldsymbol{\omega}_b \rVert_2)^2 + (0.06 \lVert \dot{\mathbf{q}}_{\mathrm{leg}} \rVert_\infty)^2}`$ 。开机前 5 步（0.10 s）强制 $`g_t = 1`$ 完成冷启动摄入；静止时静噪（约 0.003）远低于死区 0.055，故 $`g_t \equiv 0`$ ，实现严格的比特级零漂移冻结（ $`\lVert \mathbf{h}_{t+1} - \mathbf{h}_t \rVert_\infty = 0`$ ）；受外力推动时自动平滑唤醒。
@@ -209,7 +209,7 @@ g_t &= \begin{cases}
 **TrNet 内部重建、四腿交叉注意力与 4 专家 Soft-MoE**。从 $`[\mathbf{h}_t, \mathbf{z}_{\mathrm{vis}}]`$ 经粗到细重建 2×11×7 地面/顶棚双层网格（Stage 2A 早期以 AdaSmpl 概率 0.70 → 0 混入真值网格），经四腿空间交叉注意力提取 128 维足端上下文 $`\mathbf{z}_{\mathrm{leg}}`$ ；PIE 显式头预测 $`[\hat{\mathbf{v}}_b(3), \hat{\mathbf{s}}(182)]`$ 映射为 $`\mathbf{z}_{\mathrm{exp}} \in \mathbb{R}^{96}`$ 。基础 MLP 与 4 专家 Soft-MoE 残差头（附负载均衡正则 $`\mathcal{L}_{\mathrm{bal}} = \sum_k (\bar{\alpha}_k - 1/4)^2`$ ）输出动作：
 
 ```math
-\mathbf{a}_{\mathrm{raw}} = f_{\mathrm{base}}(\mathbf{h}_t, \mathbf{z}_{\mathrm{vis}}, \mathbf{z}_{\mathrm{leg}}, \mathbf{z}_{\mathrm{exp}}, \hat{\mathbf{v}}_b, \hat{\mathbf{o}}_{\mathrm{prop}}, \mathbf{c}_{\mathrm{eff}}) + \sum_{k=1}^{4} \alpha_k(\mathbf{u}_t) E_k(\mathbf{u}_t), \tag{11}
+\mathbf{a}_{\mathrm{raw}} = f_{\mathrm{base}}(\mathbf{h}_t, \mathbf{z}_{\mathrm{vis}}, \mathbf{z}_{\mathrm{leg}}, \mathbf{z}_{\mathrm{exp}}, \hat{\mathbf{v}}_b, \hat{\mathbf{o}}_{\mathrm{prop}}, \mathbf{c}_{\mathrm{eff}}) + \sum_{k=1}^{4} \alpha_k(\mathbf{u}_t) E_k(\mathbf{u}_t), \qquad (11)
 ```
 
 驻车时叠加基于重力纵向分量 $`g_{b,x}`$ 的纯 IMU 质量无关轮速阻尼驻车制动。
@@ -227,7 +227,7 @@ Stage 1 特权教师扫描视野仅 $`x \le 1.20`$ m、 $`\lvert y \rvert \le 0.
 \begin{aligned}
 v_{\mathrm{wall}} &= v_x^* \mathrm{clip}\left(\frac{d_{\mathrm{imp}} - 0.62}{0.92},\; 0,\; 1\right), \\
 \mathbf{c}_{\mathrm{wall}} &= \mathbb{I}[v_{\mathrm{wall}} \ge 0.08]\,[v_{\mathrm{wall}},\; 0,\; \omega_z^*].
-\end{aligned} \tag{12}
+\end{aligned} \qquad (12)
 ```
 
 - **轮式偏航绕柱**：选择最优开放通道 $`y^* = \arg\max_{y_j}(\min(d_j^{\mathrm{lane}}, 0.78) - 0.12 \lvert y_j \rvert + \epsilon_{\mathrm{tie}})`$ ，定义绕障条件 $`\mathcal{C}_{\mathrm{carve}} \equiv (d_{\mathrm{ctr}} < 0.65) \lor (d_{\mathrm{imp}} < 0.72)`$ ，在避障时主动偏航转向并在通过后自动回正：
@@ -236,7 +236,7 @@ v_{\mathrm{wall}} &= v_x^* \mathrm{clip}\left(\frac{d_{\mathrm{imp}} - 0.62}{0.9
 \omega_{z,\mathrm{carve}} = \begin{cases}
 \mathrm{clip}(1.45\,y^*,\; -1.15,\; 1.15), & \mathcal{C}_{\mathrm{carve}}, \\
 \mathrm{clip}(-0.75\,\psi,\; -0.60,\; 0.60), & \text{otherwise}.
-\end{cases} \tag{13}
+\end{cases} \qquad (13)
 ```
 
 护盾激活帧向冻结的 Stage 1 跑酷教师输入平地干净扫描 $`\mathbf{s}_{\mathrm{flat}}`$ 与先知指令，使其仅输出干净的制动或转向动作。定义逐帧权重 $`\omega_t`$ （护盾帧 6.0×、障碍帧 4.0×、倒车/站立 1.5×、平地 1.0×），学生联合损失为：
@@ -245,7 +245,7 @@ v_{\mathrm{wall}} &= v_x^* \mathrm{clip}\left(\frac{d_{\mathrm{imp}} - 0.62}{0.9
 \begin{aligned}
 \mathcal{L}_{\mathrm{stu}} &= \lambda_{\mathrm{ppo}} \mathcal{L}_{\mathrm{PPO}}^{\mathrm{mask}} + \lambda_{\mathrm{dag}} \mathcal{L}_{\mathrm{DAgger}}(\omega_t) + \lambda_{\mathrm{tr}} \mathcal{L}_{\mathrm{TrNet}} + \lambda_{\mathrm{aux}} \mathcal{L}_{\mathrm{PIE}} \\
 &\quad + \lambda_{\mathrm{fh}} \mathcal{L}_{\mathrm{fh}} + \lambda_{\mathrm{vf}} \mathcal{L}_{\mathrm{vf}} + \lambda_{\mathrm{vs}} \mathcal{L}_{\mathrm{vs}} + \lambda_{\mathrm{bal}} \mathcal{L}_{\mathrm{bal}} + \lambda_{\mathrm{sym}} \mathcal{L}_{\mathrm{sym}}.
-\end{aligned} \tag{14}
+\end{aligned} \qquad (14)
 ```
 
 Stage 2A 令 $`\lambda_{\mathrm{ppo}} = 0`$ （DAgger 混合概率 $`\beta`$ 从 0.70 退火至 0.05）；Stage 2C 开启视觉循环 PPO（ $`\lambda_{\mathrm{ppo}} = 1`$ ， $`\lambda_{\mathrm{dag}} = 0.28`$ ）并迁移 Stage 1 教师特权 Critic：14 类跑酷地形保持 100% 在策略采样，仅对护盾激活帧以退火比例 $`\beta_{\mathrm{sh}}(k) = 0.35\max(0, 1 - k / (0.65 K))`$ 执行先知探索并将对应步 PPO 优势掩码置零（保留 6× 护盾 DAgger 梯度）。
