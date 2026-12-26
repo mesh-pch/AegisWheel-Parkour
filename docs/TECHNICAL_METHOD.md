@@ -55,8 +55,8 @@
 
 ```math
 \begin{aligned}
-\mathbf{q}_{\mathrm{des}} &= \operatorname{clip}\left(\mathbf{q}_{\mathrm{nom}} + 0.25\,\mathbf{a}_{\mathrm{leg}},\; \mathbf{q}_{\mathrm{lo}},\; \mathbf{q}_{\mathrm{hi}}\right), \\
-\boldsymbol{\tau}_{\mathrm{leg}} &= \operatorname{clip}\left(K_p(\mathbf{q}_{\mathrm{des}} - \mathbf{q}_{\mathrm{leg}}) - K_d \dot{\mathbf{q}}_{\mathrm{leg}},\; -75,\; 75\right)\;\mathrm{N\cdot m}.
+\mathbf{q}_{\mathrm{des}} &= \mathrm{clip}\left(\mathbf{q}_{\mathrm{nom}} + 0.25\,\mathbf{a}_{\mathrm{leg}},\; \mathbf{q}_{\mathrm{lo}},\; \mathbf{q}_{\mathrm{hi}}\right), \\
+\boldsymbol{\tau}_{\mathrm{leg}} &= \mathrm{clip}\left(K_p(\mathbf{q}_{\mathrm{des}} - \mathbf{q}_{\mathrm{leg}}) - K_d \dot{\mathbf{q}}_{\mathrm{leg}},\; -75,\; 75\right)\;\mathrm{N\cdot m}.
 \end{aligned} \tag{1}
 ```
 
@@ -65,7 +65,7 @@
 ```math
 \begin{aligned}
 \dot{\mathbf{q}}_{\mathrm{des}} &= 10.0\,\mathbf{a}_{\mathrm{wheel}}, \\
-\boldsymbol{\tau}_{\mathrm{wheel}} &= \operatorname{clip}\left(K_{d,w}(\dot{\mathbf{q}}_{\mathrm{des}} - \dot{\mathbf{q}}_{\mathrm{wheel}}),\; -11,\; 11\right)\;\mathrm{N\cdot m}.
+\boldsymbol{\tau}_{\mathrm{wheel}} &= \mathrm{clip}\left(K_{d,w}(\dot{\mathbf{q}}_{\mathrm{des}} - \dot{\mathbf{q}}_{\mathrm{wheel}}),\; -11,\; 11\right)\;\mathrm{N\cdot m}.
 \end{aligned} \tag{2}
 ```
 
@@ -104,7 +104,7 @@
 ```math
 \begin{aligned}
 p_g &= (\pi_g - \delta_g) + \left(\sum_{j=1}^{16} \delta_j\right) \frac{I_g \max(1 - \bar{s}_g,\; 0.05)}{\sum_{j=1}^{16} I_j \max(1 - \bar{s}_j,\; 0.05)}, \\
-\delta_g &= 0.45\,\pi_g \operatorname{clip}\left(\frac{\bar{s}_g}{s^*},\; 0,\; 1\right).
+\delta_g &= 0.45\,\pi_g \mathrm{clip}\left(\frac{\bar{s}_g}{s^*},\; 0,\; 1\right).
 \end{aligned} \tag{3}
 ```
 
@@ -120,18 +120,18 @@ Stage 1 令两类护盾地形 $`\pi_g = 0`$ （采样概率严格为 0.0），�
 r_{\mathrm{kick}} = \mathbb{I}_{\mathrm{move}} \sum_{i=1}^{4} \min\left(\frac{\max(0,\; f_i^{\mathrm{opp}} - 24)}{70},\; 1.5\right) \sigma\left(\frac{f_i^{\mathrm{opp}} - 0.95\max(0,\; F_{i,z}^h) - 10}{6}\right). \tag{4}
 ```
 
-**2）速度无关触边前净空不足惩罚**。在每轮前方 +3–18 cm 检测陡峭垂向跳变 $`J_i^{\mathrm{cls}} > 0.048`$ m，定义高度欠缺 $`d_i = \max(0, h_i^{\mathrm{cls}} + 0.040 - z_i^{\mathrm{foot}}) \cdot \sigma((J_i^{\mathrm{cls}} - 0.048)/0.010)`$ ，对前后对车轮分别取光滑最小值 $`\operatorname{smin}(a,b) = \frac{1}{2}(a+b) - \frac{1}{2}\sqrt{(a-b)^2 + 4\times 10^{-4}}`$ ：
+**2）速度无关触边前净空不足惩罚**。在每轮前方 +3–18 cm 检测陡峭垂向跳变 $`J_i^{\mathrm{cls}} > 0.048`$ m，定义高度欠缺 $`d_i = \max(0, h_i^{\mathrm{cls}} + 0.040 - z_i^{\mathrm{foot}}) \cdot \sigma((J_i^{\mathrm{cls}} - 0.048)/0.010)`$ ，对前后对车轮分别取光滑最小值 $`\mathrm{smin}(a,b) = \frac{1}{2}(a+b) - \frac{1}{2}\sqrt{(a-b)^2 + 4\times 10^{-4}}`$ ：
 
 ```math
-r_{\mathrm{riser}} = \mathbb{I}_{\mathrm{move}} \left[ \sum_{i=1}^{4} (1 - c_i)\, d_i \max(0,\; s_{\mathrm{dir}} v_{i,x}^h) + 0.85 \left(\operatorname{smin}(d_{\mathrm{FR}}, d_{\mathrm{FL}}) + 0.7 \operatorname{smin}(d_{\mathrm{RR}}, d_{\mathrm{RL}})\right) \right]. \tag{5}
+r_{\mathrm{riser}} = \mathbb{I}_{\mathrm{move}} \left[ \sum_{i=1}^{4} (1 - c_i)\, d_i \max(0,\; s_{\mathrm{dir}} v_{i,x}^h) + 0.85 \left(\mathrm{smin}(d_{\mathrm{FR}}, d_{\mathrm{FL}}) + 0.7 \mathrm{smin}(d_{\mathrm{RR}}, d_{\mathrm{RL}})\right) \right]. \tag{5}
 ```
 
-由于 $`\operatorname{smin}`$ 项完全与速度无关，策略无法通过降速逃避惩罚，必须在触碰立面前率先抬升至少一只车轮。
+由于 $`\mathrm{smin}`$ 项完全与速度无关，策略无法通过降速逃避惩罚，必须在触碰立面前率先抬升至少一只车轮。
 
 **3）前伸门控交替提前抬腿**。前方 +3–40 cm 存在台阶跳变时，在前轮保持前伸位姿（ $`x_{b,\mathrm{front}} \ge 0.19`$ m）的前提下激励单腿交替抬升，并对后腿赋予 1.35× 权重以防止镂空梯后腿挂梯：
 
 ```math
-r_{\mathrm{prelift}} = \mathbb{I}_{\mathrm{move}} (1 - \mathbb{I}_{\mathrm{imp}}) g_{\mathrm{fwd}} (1 + 0.4\,\mathbb{I}_{\mathrm{bar}}) \cdot 0.85 \left(\operatorname{smax}(p_{\mathrm{FR}}, p_{\mathrm{FL}}) + 1.35 \operatorname{smax}(p_{\mathrm{RR}}, p_{\mathrm{RL}})\right). \tag{6}
+r_{\mathrm{prelift}} = \mathbb{I}_{\mathrm{move}} (1 - \mathbb{I}_{\mathrm{imp}}) g_{\mathrm{fwd}} (1 + 0.4\,\mathbb{I}_{\mathrm{bar}}) \cdot 0.85 \left(\mathrm{smax}(p_{\mathrm{FR}}, p_{\mathrm{FL}}) + 1.35 \mathrm{smax}(p_{\mathrm{RR}}, p_{\mathrm{RL}})\right). \tag{6}
 ```
 
 同时引入双轮同抬惩罚 $`r_{\mathrm{double}} = (a_{\mathrm{FR}} a_{\mathrm{FL}} + a_{\mathrm{RR}} a_{\mathrm{RL}})(1 - \mathbb{I}_{\mathrm{ov}})(1 - 0.55\,\mathbb{I}_{\mathrm{wall}})`$ 禁止楼梯上双前或双后轮同时跃起。
@@ -140,7 +140,7 @@ r_{\mathrm{prelift}} = \mathbb{I}_{\mathrm{move}} (1 - \mathbb{I}_{\mathrm{imp}}
 
 ```math
 \begin{aligned}
-r_{\mathrm{nf,clr}} &= \sum_{j=1}^{26} w_j \operatorname{clip}\left(\frac{m_j - \mathrm{clr}_j}{m_j},\; 0,\; 1.5\right), \\
+r_{\mathrm{nf,clr}} &= \sum_{j=1}^{26} w_j \mathrm{clip}\left(\frac{m_j - \mathrm{clr}_j}{m_j},\; 0,\; 1.5\right), \\
 r_{\mathrm{nf,f}} &= \sum_{b \in \mathcal{B}_{\mathrm{nf}}} \min\left(\frac{\max(0,\; \lVert \mathbf{F}_b^w \rVert_2 - 15)}{80},\; 2.0\right).
 \end{aligned} \tag{7}
 ```
@@ -188,7 +188,7 @@ PPO 更新与输入归一化同步注入左右镜像样本并施加等变正则�
 ```math
 \begin{aligned}
 \tilde{\mathbf{F}} &= (1 + \boldsymbol{\gamma}) \odot \mathbf{F} + \boldsymbol{\beta}, \\
-\mathbf{z}_{\mathrm{vis}} &= \mathrm{ELU}(\mathbf{W}_o \operatorname{vec}(\tilde{\mathbf{F}}) + \mathbf{b}_o) \in \mathbb{R}^{128}.
+\mathbf{z}_{\mathrm{vis}} &= \mathrm{ELU}(\mathbf{W}_o \mathrm{vec}(\tilde{\mathbf{F}}) + \mathbf{b}_o) \in \mathbb{R}^{128}.
 \end{aligned} \tag{9}
 ```
 
@@ -199,7 +199,7 @@ PPO 更新与输入归一化同步注入左右镜像样本并施加等变正则�
 \mathbf{h}_{t+1} &= \mathbf{h}_t + g_t (\tilde{\mathbf{h}}_{t+1} - \mathbf{h}_t), \\
 g_t &= \begin{cases}
 1, & \lVert \mathbf{c}_{\mathrm{eff}} \rVert_w \ge 0.04 \;\text{or}\; t < 5, \\
-\operatorname{clip}\left(\dfrac{m_t - 0.055}{0.095},\; 0,\; 1\right), & \text{otherwise},
+\mathrm{clip}\left(\dfrac{m_t - 0.055}{0.095},\; 0,\; 1\right), & \text{otherwise},
 \end{cases}
 \end{aligned} \tag{10}
 ```
@@ -225,7 +225,7 @@ Stage 1 特权教师扫描视野仅 $`x \le 1.20`$ m、 $`\lvert y \rvert \le 0.
 
 ```math
 \begin{aligned}
-v_{\mathrm{wall}} &= v_x^* \operatorname{clip}\left(\frac{d_{\mathrm{imp}} - 0.62}{0.92},\; 0,\; 1\right), \\
+v_{\mathrm{wall}} &= v_x^* \mathrm{clip}\left(\frac{d_{\mathrm{imp}} - 0.62}{0.92},\; 0,\; 1\right), \\
 \mathbf{c}_{\mathrm{wall}} &= \mathbb{I}[v_{\mathrm{wall}} \ge 0.08]\,[v_{\mathrm{wall}},\; 0,\; \omega_z^*].
 \end{aligned} \tag{12}
 ```
@@ -234,8 +234,8 @@ v_{\mathrm{wall}} &= v_x^* \operatorname{clip}\left(\frac{d_{\mathrm{imp}} - 0.6
 
 ```math
 \omega_{z,\mathrm{carve}} = \begin{cases}
-\operatorname{clip}(1.45\,y^*,\; -1.15,\; 1.15), & \mathcal{C}_{\mathrm{carve}}, \\
-\operatorname{clip}(-0.75\,\psi,\; -0.60,\; 0.60), & \text{otherwise}.
+\mathrm{clip}(1.45\,y^*,\; -1.15,\; 1.15), & \mathcal{C}_{\mathrm{carve}}, \\
+\mathrm{clip}(-0.75\,\psi,\; -0.60,\; 0.60), & \text{otherwise}.
 \end{cases} \tag{13}
 ```
 
